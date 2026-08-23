@@ -320,6 +320,7 @@ class FlowTransformer(CadenceModel):
         self.post_init()
         self.generative_head.net.initialize_weights()
         self.noise_size = config.noise_size
+        self.num_samples = config.num_samples
 
     def get_input_embeddings(self):
         return self.transformer.embed_tokens
@@ -372,4 +373,3 @@ class FlowTransformer(CadenceModel):
         return CustomCausalLMOutput(
             loss=loss,
         )
-

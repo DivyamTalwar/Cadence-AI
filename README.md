@@ -2,7 +2,7 @@
 
 # Cadence AI
 
-### Moving beyond discrete tokens, we introduce continuous vector generation to deliver seamless, ultra-efficient language modeling at scale.
+### An attributed CALM research fork for continuous vector generation and adaptive token-patch experiments.
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg?style=flat)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg?style=flat)](LICENSE)
@@ -19,11 +19,14 @@
 ---
 
 ## Overview
-Cadence AI replaces token-by-token prediction with **continuous vector generation** over **K-token patches**. A high-fidelity autoencoder compresses token patches into latent vectors, and a continuous autoregressive model predicts the next vector in sequence. This yields fewer autoregressive steps, higher throughput, and a clean path to scaling semantic bandwidth.
+Cadence AI is an experimental derivative of [CALM](https://github.com/shaochenze/calm). It studies **continuous vector generation** over **K-token patches**: an autoencoder compresses patches into latent vectors and an autoregressive model predicts the next vector. The inherited baseline reduces the number of autoregressive decisions; end-to-end throughput improvements still need to be measured for Cadence configurations.
 
-**Key benefits**
+> [!IMPORTANT]
+> This repository is research code, not an independently validated model release. No Cadence checkpoint or quantitative result is published yet. See [UPSTREAM.md](UPSTREAM.md) for inherited components and the evidence required for future claims.
+
+**Research hypotheses**
 - **Fewer steps**: Predict K tokens per autoregressive step.
-- **Scalable bandwidth**: Increase semantic throughput by increasing patch size.
+- **Scalable bandwidth**: Test whether larger or adaptive patches improve semantic throughput.
 - **Likelihood-free training**: Energy, diffusion, and flow heads in latent space.
 
 ---
@@ -58,6 +61,8 @@ Cadence AI uses a two-stage training pipeline with optional alternative heads an
 
 ## Evaluation
 Evaluation uses **BrierLM** with two latent samples decoded into tokens to assess calibration and consistency without explicit token likelihoods.
+
+Published results should include the raw BrierLM output, autoencoder reconstruction, generation throughput, total sampling cost, exact configuration, upstream/Cadence commits, seeds, and hardware.
 
 <img src="./assets/brierlm.svg" width="90%" alt="BrierLM Evaluation"/>
 
