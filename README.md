@@ -111,6 +111,8 @@ bash train/eval_energy.sh
 ## Inference
 Cadence uses a custom generation loop that operates in latent space and decodes patches to tokens.
 
+For temperatures below 1, decoded patch candidates are counted and sampled on the active device with `models.patch_sampling.select_modal_patches`; the generation path no longer transfers every candidate to Python tuples/`Counter`. Run `python benchmarks/patch_selection.py --device cuda` to capture a before/after-compatible microbenchmark receipt.
+
 ```python
 import torch
 from transformers import AutoTokenizer
