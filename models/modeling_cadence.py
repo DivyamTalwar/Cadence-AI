@@ -20,7 +20,6 @@
 import math
 from typing import List, Optional, Tuple, Union
 from dataclasses import dataclass, field
-from collections import Counter
 
 import torch
 import torch.nn.functional as F
@@ -37,7 +36,7 @@ from .configuration_cadence import CadenceConfig
 from .configuration_autoencoder import AutoencoderConfig
 from .modeling_autoencoder import Autoencoder
 from transformers.models.llama.modeling_llama import LlamaPreTrainedModel,LlamaModel,LlamaRMSNorm
-import random
+from .patch_sampling import select_modal_patches
 
 if is_flash_attn_2_available():
     from flash_attn import flash_attn_func, flash_attn_varlen_func
@@ -240,34 +239,7 @@ class CadenceModel(LlamaPreTrainedModel):
         logits = self.ae_model.decoder(latent_predictions)
         generated_tokens = torch.argmax(logits, dim = -1).reshape(batch_size, num_samples, self.patch_size)
         
-        selected_patches = []
-        for i in range(batch_size):
-            # sample_pool shape: (num_samples, patch_size)
-            sample_pool = generated_tokens[i]
-
-            # Convert to a hashable tuple
-            sample_pool_tuples = [tuple(p.tolist()) for p in sample_pool]
-            counts = Counter(sample_pool_tuples)
-            
-            selected_patch = None
-            
-            # Implement the cascading selection logic (try n, then n-1, n-2, ...).
-            for n in range(n_initial, 0, -1):
-                # Find all candidates that appeared at least n times.
-                candidates = {patch: count for patch, count in counts.items() if count >= n}
-                
-                if candidates:                    
-                    # Weighted sampling, the weight is the number of size-n combinations, C(k, n).
-                    weights = [math.comb(count, n) for count in candidates.values()] 
-
-                    patches = list(candidates.keys())
-                    selected_tuple = random.choices(patches, weights=weights, k=1)[0]
-                    selected_patch = torch.tensor(selected_tuple, dtype=torch.long, device=self.device)
-                    break
-
-            selected_patches.append(selected_patch)
-
-        selected_patches = torch.stack(selected_patches, dim=0)
+        selected_patches = select_modal_patches(generated_tokens, n_initial=n_initial)
 
         output_shape = hidden_shape[:-1] + (self.patch_size,)
         final_output = selected_patches.reshape(output_shape)
