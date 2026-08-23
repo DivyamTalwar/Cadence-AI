@@ -155,6 +155,16 @@ print(tokenizer.decode(output_ids[0], skip_special_tokens=True))
 - `num_mlp_layers`, `num_samples`, `noise_size`
 - `num_hidden_layers`, `num_attention_heads`, `num_key_value_heads`
 
+## Cadence experimental features
+
+The `models/adaptive_patching.py` module is the first explicitly Cadence-specific research surface:
+
+- **Adaptive patch length** maps boundary entropy to 1/2/4/8-token patches, allocating narrower patches to uncertain regions.
+- **Uncertainty-aware refinement** emits accept, resample, or split decisions under explicit thresholds.
+- **Cross-granularity consistency** distills token-level teacher probabilities into decoded continuous patches through a temperature-scaled KL objective.
+
+Run `python examples/adaptive_patch_policy.py` to inspect decisions. These primitives are tested, but their BrierLM/throughput benefit remains an experimental question and must be reported against the attributed fixed-K CALM baseline.
+
 ---
 
 ## Repository Structure

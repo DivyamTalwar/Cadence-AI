@@ -23,4 +23,4 @@ jobs:
       - name: Install CPU PyTorch for sampling tests
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Verify device-native sampling
-        run: python -m unittest tests.test_patch_sampling -v
+        run: python -m unittest tests.test_patch_sampling tests.test_adaptive_patching -v
