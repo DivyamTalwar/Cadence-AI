@@ -82,12 +82,22 @@ class DiffLoss(nn.Module):
         input_shape = z.shape
         z = z.reshape(-1, z.size(-1))
         if not cfg == 1.0:
-            noise = torch.randn(z.shape[0] // 2, self.in_channels).cuda()
+            noise = torch.randn(
+                z.shape[0] // 2,
+                self.in_channels,
+                device=z.device,
+                dtype=z.dtype,
+            )
             noise = torch.cat([noise, noise], dim=0)
             model_kwargs = dict(c=z, cfg_scale=cfg)
             sample_fn = self.net.forward_with_cfg
         else:
-            noise = torch.randn(z.shape[0], self.in_channels).cuda()
+            noise = torch.randn(
+                z.shape[0],
+                self.in_channels,
+                device=z.device,
+                dtype=z.dtype,
+            )
             model_kwargs = dict(c=z)
             sample_fn = self.net.forward
 
@@ -303,6 +313,7 @@ class DiffusionTransformer(CadenceModel):
         self.post_init()
         self.generative_head.net.initialize_weights()
         self.noise_size = config.noise_size
+        self.num_samples = config.num_samples
 
     def get_input_embeddings(self):
         return self.transformer.embed_tokens
